@@ -1,7 +1,10 @@
-🎯 Deferred API v1.0
-Offline‑First Payments Infrastructure for the Real World
-“Stripe for the real world.”  
-Deferred API is an offline‑capable payments engine that authorizes, signs, and settles transactions even without internet connectivity — then syncs automatically with cryptographic protection against double‑spending.
+# 🎯 Deferred API v1.0
+
+**Offline-First Payments Infrastructure for the Real World**
+
+> "Stripe for the real world."
+
+Deferred API is an offline-capable payments engine that authorizes, signs, and settles transactions even without internet connectivity — then syncs automatically with cryptographic protection against double-spending.
 
 Built for fintechs, embedded finance, retail, mobility, and any environment where connectivity is unreliable but payments must never fail.
 
@@ -11,47 +14,45 @@ Built for fintechs, embedded finance, retail, mobility, and any environment wher
 
 ---
 
-🚀 Why Deferred API?
-Modern payment systems assume constant connectivity. Real life doesn’t.
+## 🚀 Why Deferred API?
+
+Modern payment systems assume constant connectivity. Real life doesn't.
 
 Deferred API provides:
 
-Guaranteed offline payments with cryptographic proofs
-
-Automatic reconciliation when devices reconnect
-
-Double‑spend prevention using atomic global spend registry
-
-Secure ephemeral signing keys (destroyed after use)
-
-Merchant‑friendly settlement flows
-
-Developer‑first API design with FastAPI + Pydantic
+- Guaranteed offline payments with cryptographic proofs
+- Automatic reconciliation when devices reconnect
+- Double-spend prevention using atomic global spend registry
+- Secure ephemeral signing keys (destroyed after use)
+- Merchant-friendly settlement flows
+- Developer-first API design with FastAPI + Pydantic
 
 This makes it ideal for:
 
-Field sales
+- Field sales
+- Mobility & transit
+- Rural commerce
+- Disaster-resilient payments
+- IoT devices
+- Offline-first fintech apps
 
-Mobility & transit
+## ⚡ Quick Start (60 Seconds)
 
-Rural commerce
+### Option A — Docker (Recommended)
 
-Disaster‑resilient payments
-
-IoT devices
-
-Offline‑first fintech apps
-
-⚡ Quick Start (60 Seconds)
-Option A — Docker (Recommended)
-bash
+```bash
 cp .env.example .env
+# Edit .env and set JWT_SECRET_KEY and MASTER_ISSUER_SEED (see below)
 docker-compose up --build
+```
+
 Your API is now live at:
+
 👉 http://localhost:8000/docs
 
-Option B — Local Development
-bash
+### Option B — Local Development
+
+```bash
 # 1. Install dependencies
 pip install -e ".[dev]"
 
@@ -60,50 +61,78 @@ docker-compose up db redis rabbitmq -d
 
 # 3. Configure and run
 cp .env.example .env
+# Edit .env and set JWT_SECRET_KEY and MASTER_ISSUER_SEED (see below)
 uvicorn app.main:app --reload
-🏗️ System Architecture
-Code
+```
+
+### Required Secrets
+
+`JWT_SECRET_KEY` and `MASTER_ISSUER_SEED` have no usable default. The app refuses to start while either is unset or still contains the `CHANGE_ME` placeholder. Generate a value for each (use two different values):
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Paste the generated 64-character hex strings into `.env`:
+
+```dotenv
+JWT_SECRET_KEY=<generated value>
+MASTER_ISSUER_SEED=<a different generated value>
+```
+
+## 🏗️ System Architecture
+
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                           DEFERRED API                          │
 ├─────────────────────────────────────────────────────────────────┤
-│  FastAPI Application                                             │
+│  FastAPI Application                                            │
 │  ┌───────────┐ ┌──────────┐ ┌───────────┐ ┌──────────────────┐ │
-│  │  Wallets   ││ Payments ││ Settlements││ Sync/Reconcile   │ │
-│  └─────┬─────┘ └────┬─────┘ └─────┬─────┘ └───────┬─────────┘ │
-│        │             │             │                │           │
-│  ┌─────┴─────────────┴─────────────┴────────────────┴────────┐ │
-│  │                 Service Layer (Business Logic)              │ │
-│  └─────┬─────────────┬─────────────┬─────────────────┬────────┘ │
-│        │             │             │                 │           │
-│  ┌─────┴────┐  ┌─────┴─────┐ ┌────┴────┐  ┌────────┴────────┐ │
-│  │  Crypto  │  │ Database  │ │  Redis  │  │   RabbitMQ      │ │
-│  │ (PyNaCl) │  │PostgreSQL │ │  Cache  │  │   Events        │ │
-│  └──────────┘  └───────────┘ └─────────┘  └─────────────────┘ │
+│  │  Wallets  │ │ Payments │ │Settlements│ │  Sync/Reconcile  │ │
+│  └─────┬─────┘ └────┬─────┘ └─────┬─────┘ └────────┬─────────┘ │
+│        │            │             │                │           │
+│  ┌─────┴────────────┴─────────────┴────────────────┴────────┐  │
+│  │              Service Layer (Business Logic)              │  │
+│  └─────┬────────────┬─────────────┬─────────────────┬───────┘  │
+│        │            │             │                 │           │
+│  ┌─────┴────┐ ┌─────┴─────┐ ┌────┴────┐  ┌────────┴────────┐  │
+│  │  Crypto  │ │ Database  │ │  Redis  │  │    RabbitMQ     │  │
+│  │ (PyNaCl) │ │PostgreSQL │ │  Cache  │  │     Events      │  │
+│  └──────────┘ └───────────┘ └─────────┘  └─────────────────┘  │
 └─────────────────────────────────────────────────────────────────┘
-🧩 Core Technologies
-Component	Technology	Purpose
-Runtime	Python 3.11+ / FastAPI	High‑performance async API
-Database	PostgreSQL 15	Durable ACID storage
-Cache	Redis 7	Idempotency + distributed locks
-Message Bus	RabbitMQ 3.12	Event sourcing + webhooks
-Cryptography	PyNaCl	Ed25519, Shamir, secure token minting
-Observability	Prometheus + structlog	Metrics + structured logs
-🔌 API Reference
-All endpoints return structured error objects with actionable how_to_fix guidance.
+```
 
-Method	Endpoint	Description	Status
-POST	/auth/token	Issue JWT access token	200
-POST	/auth/refresh	Refresh access token	200
-POST	/wallets	Create wallet (HD key generation)	201
-GET	/wallets/{id}	Retrieve wallet + sync state	200
-POST	/topups	Add funds to wallet	201
-POST	/payments	Online or offline payment	201 / 202
-POST	/settlements	Merchant submits settlement proof	201
-POST	/sync/trigger	Force sync of pending ops	200
-GET	/health	Health check	200
-GET	/metrics	Prometheus metrics	200
-🧪 7‑Line Integration Example
-python
+## 🧩 Core Technologies
+
+| Component | Technology | Purpose |
+| --- | --- | --- |
+| Runtime | Python 3.11+ / FastAPI | High-performance async API |
+| Database | PostgreSQL 15 | Durable ACID storage |
+| Cache | Redis 7 | Idempotency + distributed locks |
+| Message Bus | RabbitMQ 3.12 | Event sourcing + webhooks |
+| Cryptography | PyNaCl | Ed25519, Shamir, secure token minting |
+| Observability | Prometheus + structlog | Metrics + structured logs |
+
+## 🔌 API Reference
+
+All endpoints return structured error objects with actionable `how_to_fix` guidance.
+
+| Method | Endpoint | Description | Status |
+| --- | --- | --- | --- |
+| POST | `/auth/token` | Issue JWT access token | 200 |
+| POST | `/auth/refresh` | Refresh access token | 200 |
+| POST | `/wallets` | Create wallet (HD key generation) | 201 |
+| GET | `/wallets/{id}` | Retrieve wallet + sync state | 200 |
+| POST | `/topups` | Add funds to wallet | 201 |
+| POST | `/payments` | Online or offline payment | 201 / 202 |
+| POST | `/settlements` | Merchant submits settlement proof | 201 |
+| POST | `/sync/trigger` | Force sync of pending ops | 200 |
+| GET | `/health` | Health check | 200 |
+| GET | `/metrics` | Prometheus metrics | 200 |
+
+## 🧪 Integration Example
+
+```python
 import httpx
 
 api = httpx.Client(base_url="http://localhost:8000")
@@ -128,21 +157,23 @@ payment = api.post("/payments", json={
 }).json()
 
 print(f"Payment {payment['id']}: {payment['status']}")
-🔒 Security Model
-Deferred API is designed for high‑trust, adversarial environments.
+```
 
-Ephemeral signing keys — private keys destroyed after a single use
+> `"test_secret"` is a development-only placeholder accepted by the demo auth endpoint. Do not use it in production.
 
-BIP‑32 HD key hierarchy — deterministic wallet trees
+## 🔒 Security Model
 
-Shamir secret sharing — k‑of‑n recovery
+Deferred API is designed for high-trust, adversarial environments.
 
-Atomic double‑spend prevention — global spend registry
+- Ephemeral signing keys — private keys destroyed after a single use
+- BIP-32 HD key hierarchy — deterministic wallet trees
+- Shamir secret sharing — k-of-n recovery
+- Atomic double-spend prevention — global spend registry
+- Zero-trust authentication — JWT + Ed25519 + merchant API keys
 
-Zero‑trust authentication — JWT + Ed25519 + merchant API keys
+## 🧪 Testing & Load Simulation
 
-🧪 Testing & Load Simulation
-bash
+```bash
 # Full test suite
 pytest tests/ -v
 
@@ -151,8 +182,11 @@ pytest tests/test_crypto.py tests/test_coin_selection.py -v
 
 # Load testing
 locust -f locustfile.py --host=http://localhost:8000
-📁 Project Structure
-Code
+```
+
+## 📁 Project Structure
+
+```text
 app/
 ├── main.py                 # FastAPI app + lifespan
 ├── config.py               # Pydantic settings
@@ -180,14 +214,17 @@ app/
     ├── payments.py
     ├── settlements.py
     └── sync.py
+```
 
+## 📄 License
 
-html
+[MIT License](LICENSE) — build the future of offline-first payments.
+
+Copyright (c) 2026 Preshak Bhattarai.
+
 <!--
 offline payments api, deferred payments, offline-first fintech, python payments backend,
 fastapi payments api, cryptographic payments, ed25519 payments, shamir secret sharing wallet,
 double spend prevention api, fintech infrastructure python, embedded finance offline,
 iot payments offline, mobile payments offline, stripe alternative offline
 -->
-📄 License
-MIT License — build the future of offline‑first payments.

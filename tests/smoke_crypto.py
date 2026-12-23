@@ -2,6 +2,7 @@
 import os, sys
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite://"
 os.environ["JWT_SECRET_KEY"] = "test_secret_key_for_testing_only"
+os.environ["MASTER_ISSUER_SEED"] = "test_master_issuer_seed_for_testing_only"
 os.environ["API_DEBUG"] = "false"
 
 from app.crypto.secure_element import (

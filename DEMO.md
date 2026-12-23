@@ -82,7 +82,9 @@ Write-Host "💰 Alice's Balances - Online: $($topup.wallet.online_balance_cents
 ### 4. Create Bob (The Merchant)
 Bob needs an API key to settle transactions later.
 ```powershell
-# In a real app, Bob gets this from a dashboard. We use a test key here.
+# In a real app, Bob gets this from a dashboard.
+# DEMO PLACEHOLDER ONLY: fake key for the local demo, not a real Stripe key
+# or credential. The API accepts any "sk_test_"-prefixed key in development mode.
 $bobApiKey = "sk_test_1234567890abcdef1234567890abcdef"
 ```
 

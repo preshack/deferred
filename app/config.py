@@ -8,8 +8,10 @@ from __future__ import annotations
 import json
 from typing import List
 
-from pydantic import field_validator
+from pydantic import ValidationInfo, field_validator
 from pydantic_settings import BaseSettings
+
+PLACEHOLDER_MARKER = "CHANGE_ME"
 
 
 class Settings(BaseSettings):
@@ -50,6 +52,20 @@ class Settings(BaseSettings):
     OTEL_EXPORTER_OTLP_ENDPOINT: str = "http://localhost:4317"
     OTEL_SERVICE_NAME: str = "deferred-api"
     PROMETHEUS_ENABLED: bool = True
+
+    @field_validator("JWT_SECRET_KEY", "MASTER_ISSUER_SEED", mode="after")
+    @classmethod
+    def reject_placeholder_secrets(cls, v: str, info: ValidationInfo) -> str:
+        """Fail fast if a required secret is missing or still a placeholder."""
+        if not v or not v.strip() or PLACEHOLDER_MARKER in v.upper():
+            name = info.field_name
+            raise ValueError(
+                f"{name} is not configured. Set it to a strong random value in your "
+                "environment or .env file (do not leave it empty or containing "
+                f"'{PLACEHOLDER_MARKER}'). Generate one with: "
+                "python -c \"import secrets; print(secrets.token_hex(32))\""
+            )
+        return v
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

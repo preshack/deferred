@@ -7,7 +7,7 @@ API_URL = "http://localhost:8000"
 
 def create_user(name):
     print(f"Creating user {name}...")
-    # 1. Generate JWT
+    # 1. Generate JWT (DEMO ONLY: "test_secret" is a development placeholder)
     customer_id = f"{name}_demo_{random.randint(1000, 9999)}"
     req = urllib.request.Request(
         f"{API_URL}/auth/token",

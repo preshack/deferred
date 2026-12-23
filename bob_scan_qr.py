@@ -12,6 +12,9 @@ import urllib.error
 from pyzbar.pyzbar import decode
 
 API_URL = "http://localhost:8000"
+# DEMO PLACEHOLDER ONLY: this is a fake key for the local demo, not a real
+# Stripe key or credential. The API accepts any key prefixed with "sk_test_"
+# in development mode. Never use a real key here.
 BOB_API_KEY = "sk_test_1234567890abcdef1234567890abcdef"
 CRED_FILE = "demo_creds.env"
 

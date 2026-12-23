@@ -14,6 +14,7 @@ os.environ["DATABASE_URL_SYNC"] = "sqlite://"
 os.environ["REDIS_URL"] = "redis://localhost:6379/15"
 os.environ["RABBITMQ_URL"] = "amqp://guest:guest@localhost:5672/"
 os.environ["JWT_SECRET_KEY"] = "test_secret_key_for_testing_only_do_not_use"
+os.environ["MASTER_ISSUER_SEED"] = "test_master_issuer_seed_for_testing_only_do_not_use"
 os.environ["API_DEBUG"] = "false"
 
 

@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:15-alpine
     environment:
+      # Dev/demo credentials only — not for production use.
       POSTGRES_USER: deferred
       POSTGRES_PASSWORD: deferred_secret
       POSTGRES_DB: deferred_db
@@ -34,6 +35,7 @@ services:
   rabbitmq:
     image: rabbitmq:3.12-management-alpine
     environment:
+      # Dev/demo credentials only — not for production use.
       RABBITMQ_DEFAULT_USER: deferred
       RABBITMQ_DEFAULT_PASS: deferred_secret
     ports:

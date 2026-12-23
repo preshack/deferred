@@ -24,6 +24,7 @@ if (-not $JWT -or -not $WALLET_ID) {
     Write-Host "Credentials missing. Generating new JWT and Wallet..." -ForegroundColor Yellow
     
     # 1. Generate a permanent JWT using the proper Auth endpoint
+    # DEMO ONLY: "test_secret" is a development placeholder accepted by the demo auth endpoint.
     $CustomerBody = @{ customer_id = "alice_demo_$(Get-Random)"; secret = "test_secret" } | ConvertTo-Json
     $TokenOutput = Invoke-RestMethod -Uri "$API_URL/auth/token" -Method Post -Headers @{ "Content-Type" = "application/json" } -Body $CustomerBody
     $JWT = $TokenOutput.access_token

@@ -21,6 +21,7 @@ if [ -z "$ALICE_JWT" ] || [ -z "$ALICE_WALLET_ID" ]; then
     echo -e "\033[33mCredentials missing. Generating new JWT and Wallet...\033[0m"
     
     # 1. Generate a permanent JWT
+    # DEMO ONLY: "test_secret" is a development placeholder accepted by the demo auth endpoint.
     RANDOM_ID=$RANDOM
     CUSTOMER_BODY="{\"customer_id\": \"alice_demo_$RANDOM_ID\", \"secret\": \"test_secret\"}"
     JWT=$(curl -s -X POST "$API_URL/auth/token" -H "Content-Type: application/json" -d "$CUSTOMER_BODY" | grep -o '"access_token": "[^"]*' | grep -o '[^"]*$')
